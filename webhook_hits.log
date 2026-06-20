@@ -1,0 +1,2 @@
+{"received_at": "2026-06-20T17:38:47.734345+00:00", "payload": {"tracking_id": "69d0949cd35b492683f83cdc88ca667d", "user_id": "1789785190", "response_type": "button", "response_value": "Confirm", "original_message": "Notification Centre live test #1 - please tap a button below."}}
+{"received_at": "2026-06-20T17:44:34.316330+00:00", "payload": {"tracking_id": "35f0c12a29474f2b9dd15b0b78eda27b", "user_id": "1789785190", "response_type": "text", "response_value": "hello", "original_message": "Live test #2 - please REPLY to this message with any text (use Telegram's reply)."}}
