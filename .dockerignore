@@ -1,0 +1,33 @@
+# Virtualenvs / build artifacts
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+__pycache__/
+*.py[cod]
+
+# Secrets & local state — never bake into the image
+.env
+*.db
+*.sqlite
+*.sqlite3
+webhook_hits.log
+
+# Tests & dev-only helpers
+tests/
+scripts/
+
+# VCS / tooling / IDE
+.git/
+.gitignore
+.github/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.vscode/
+.idea/
+
+# Docs (not needed at runtime)
+*.md
+!README.md

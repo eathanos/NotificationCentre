@@ -1,0 +1,59 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Notification Centre & AI Gateway
+#
+# Two services from one image:
+#   - core : FastAPI HTTP API + Telegram bot polling (the main process)
+#   - mcp  : standalone MCP server, reaches core over HTTP only
+#
+# Config comes from .env (copy .env.example). Bring it up with:
+#   docker compose up --build
+#
+# The mcp service is optional — start only core with:
+#   docker compose up --build core
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  core:
+    build: .
+    image: notification-centre
+    command: ["python", "run_core.py"]
+    env_file: .env
+    environment:
+      # SQLite lives on the mounted volume so it survives restarts.
+      DATABASE_URL: sqlite+aiosqlite:////app/data/notifications.db
+      CORE_HOST: 0.0.0.0
+      CORE_PORT: 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - notif-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      # Hits the unauthenticated liveness endpoint (GET /healthz).
+      test: ["CMD", "python", "-c", "import urllib.request,os; urllib.request.urlopen(f\"http://127.0.0.1:{os.environ.get('CORE_PORT','8000')}/healthz\")"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  mcp:
+    build: .
+    image: notification-centre
+    command: ["python", "run_mcp.py"]
+    env_file: .env
+    environment:
+      # stdio (the default) can't run as a networked service — use HTTP transport.
+      MCP_TRANSPORT: streamable-http
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: 8001
+      # Reach Core by its compose service name, not 127.0.0.1.
+      MCP_CORE_BASE_URL: http://core:8000
+    ports:
+      - "8001:8001"
+    depends_on:
+      core:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  notif-data:
